@@ -1,0 +1,61 @@
+
+using OpenTelemetry.Logs;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
+
+namespace Serpens.WebApi;
+
+public class Program
+{
+    private const string SERVICE_NAME = "webapi";
+    private const string SERVICE_NAMESPACE = "Serpens";
+    private const string SERVICE_VERSION = "poc";
+
+    public static void Main(string[] args)
+    {
+        var resourceBuilder = ResourceBuilder
+            .CreateDefault()
+            .AddService(serviceName: SERVICE_NAME, serviceVersion: SERVICE_VERSION)
+            ;
+
+        var builder = WebApplication.CreateBuilder(args);
+
+        builder.Logging.AddOpenTelemetry(options => options.SetResourceBuilder(resourceBuilder).AddOtlpExporter());
+
+        builder.Services.AddOpenTelemetry()
+            .WithTracing(tracing => tracing
+                .SetResourceBuilder(resourceBuilder)
+                .SetSampler(new AlwaysOnSampler())
+                .AddAspNetCoreInstrumentation()
+                .AddOtlpExporter())
+            .WithMetrics(metrics => metrics
+                .SetResourceBuilder(resourceBuilder)
+                .AddAspNetCoreInstrumentation()
+                .AddOtlpExporter())
+                ;
+
+        builder.Services.AddHealthChecks();
+
+        builder.Services.AddControllers();
+        // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+        builder.Services.AddOpenApi();
+
+        var app = builder.Build();
+
+        app.UseHealthChecks("/healthz");
+
+        // Configure the HTTP request pipeline.
+        if (app.Environment.IsDevelopment())
+        {
+            app.MapOpenApi();
+        }
+
+        app.UseAuthorization();
+
+
+        app.MapControllers();
+
+        app.Run();
+    }
+}
