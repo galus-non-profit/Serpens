@@ -27,11 +27,15 @@ public class Program
             .WithTracing(tracing => tracing
                 .SetResourceBuilder(resourceBuilder)
                 .SetSampler(new AlwaysOnSampler())
-                .AddAspNetCoreInstrumentation()
+                .AddAspNetCoreInstrumentation(opt => opt.RecordException = true)
+                .AddHttpClientInstrumentation(opt => opt.RecordException = true)
                 .AddOtlpExporter())
             .WithMetrics(metrics => metrics
                 .SetResourceBuilder(resourceBuilder)
+                .AddProcessInstrumentation()
+                .AddRuntimeInstrumentation()
                 .AddAspNetCoreInstrumentation()
+                .AddHttpClientInstrumentation()
                 .AddOtlpExporter())
                 ;
 
