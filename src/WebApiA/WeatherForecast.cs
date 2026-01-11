@@ -1,4 +1,4 @@
-namespace Serpens.WebApi;
+namespace Serpens.WebApiA;
 
 public class WeatherForecast
 {

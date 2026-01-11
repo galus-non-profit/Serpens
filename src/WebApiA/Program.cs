@@ -1,16 +1,18 @@
-
+using System.Diagnostics;
 using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 
-namespace Serpens.WebApi;
+namespace Serpens.WebApiA;
 
 public class Program
 {
-    private const string SERVICE_NAME = "webapi";
+    private const string SERVICE_NAME = "webapi_A";
     private const string SERVICE_NAMESPACE = "Serpens";
     private const string SERVICE_VERSION = "poc";
+
+    public static readonly ActivitySource ActivitySource = new(SERVICE_NAME);
 
     public static void Main(string[] args)
     {
@@ -23,8 +25,10 @@ public class Program
 
         builder.Logging.AddOpenTelemetry(options => options.SetResourceBuilder(resourceBuilder).AddOtlpExporter());
 
-        builder.Services.AddOpenTelemetry()
+        builder.Services
+            .AddOpenTelemetry()
             .WithTracing(tracing => tracing
+                .AddSource(SERVICE_NAME)
                 .SetResourceBuilder(resourceBuilder)
                 .SetSampler(new AlwaysOnSampler())
                 .AddAspNetCoreInstrumentation(opt => opt.RecordException = true)
@@ -44,7 +48,10 @@ public class Program
         builder.Services.AddControllers();
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
         builder.Services.AddOpenApi();
-
+        builder.Services.AddHttpClient("webapi_b", client =>
+        {
+            client.BaseAddress = new Uri("http://localhost:5081");
+        });
         var app = builder.Build();
 
         app.UseHealthChecks("/healthz");
@@ -56,10 +63,7 @@ public class Program
         }
 
         app.UseAuthorization();
-
-
         app.MapControllers();
-
         app.Run();
     }
 }

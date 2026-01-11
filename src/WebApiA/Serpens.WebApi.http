@@ -1,0 +1,16 @@
+@WebApi_HostAddress = http://localhost:5080
+
+GET {{WebApi_HostAddress}}/weatherforecast/withtrace
+Accept: application/json
+
+###
+
+GET {{WebApi_HostAddress}}/weatherforecast/withtrace?shouldfail=true
+Accept: application/json
+
+###
+
+GET {{WebApi_HostAddress}}/weatherforecast/withouttrace
+Accept: application/json
+
+###

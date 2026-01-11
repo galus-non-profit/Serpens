@@ -1,6 +1,8 @@
 <Solution>
   <Folder Name="/src/" />
   <Folder Name="/src/WebApi/">
-    <Project Path="src/WebApi/Serpens.WebApi.csproj" />
+    <Project Path="src/WebApiA/Serpens.WebApiA.csproj" />
+    <Project Path="src/WebApiB/Serpens.WebApiB.csproj" />
+    <Project Path="src/WebApiC/Serpens.WebApiC.csproj" />
   </Folder>
 </Solution>

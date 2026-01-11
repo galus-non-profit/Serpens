@@ -1,0 +1,6 @@
+@Serpens.WebApiB_HostAddress = http://localhost:5081
+
+GET {{Serpens.WebApiB_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
